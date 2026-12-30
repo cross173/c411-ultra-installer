@@ -8,8 +8,13 @@ Ce projet est indépendant de C411 et du support Ultra.cc.
 
 ## Commencer
 
-Suivre le [tutoriel pas à pas](docs/TUTORIEL-ULTRA.md). Il inclut les commandes,
-les résultats attendus et une fiche de retour.
+Suivre le [tutoriel illustré pour débutants](docs/TUTORIEL-ULTRA.md) :
+Mac et Windows, captures de connexion SSH, exemples du terminal, aide en
+cas d’erreur et fiche de retour.
+
+Une [version HTML autonome](docs/index.html) est aussi fournie. Télécharger
+ce fichier et l’ouvrir dans un navigateur pour les boutons de copie et
+« Imprimer / PDF ». Toutes les images sont intégrées au fichier.
 
 - Pour une installation neuve uniquement : aucune mise à jour ou migration
   d’une installation existante.
