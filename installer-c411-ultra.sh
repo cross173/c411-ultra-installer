@@ -1,0 +1,377 @@
+#!/usr/bin/env bash
+# Fresh rootless C411 installation only. No torrent migration or media setup.
+set -euo pipefail
+umask 077
+
+die() { printf 'Arrêt : %s\n' "$*" >&2; exit 1; }
+usage() {
+  cat <<'EOF'
+Usage : bash installer-c411-ultra.sh [--port-app N --port-pairs N]
+                                   [--version X.Y.Z] [--diagnostic]
+
+À lancer en SSH sur Ultra.cc avec ton compte habituel, sans sudo.
+Sans ports indiqués, deux ports libres seront proposés par app-ports free.
+Le script demande confirmation avant de télécharger ou d'installer.
+--diagnostic examine aussi une installation existante, sans rien modifier.
+Une installation existante est laissée intacte : pas de mise à jour/migration.
+Le serveur utilise systemctl --user, sans tmux ni service système.
+Version par défaut : 0.21.1. Le port application doit être attribué en TCP/UDP.
+Le serveur n'est démarré que si le binaire propose --strict-ports.
+EOF
+}
+
+PORT_APP= PORT_PAIRS= VERSION=0.21.1 DIAGNOSTIC=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --help|--aide|-h) usage; exit 0 ;;
+    --diagnostic) DIAGNOSTIC=1; shift ;;
+    --port-app|--port-pairs|--version)
+      [ $# -ge 2 ] || die "Valeur manquante pour $1."
+      case "$1" in
+        --port-app) PORT_APP=$2 ;;
+        --port-pairs) PORT_PAIRS=$2 ;;
+        --version) VERSION=$2 ;;
+      esac
+      shift 2 ;;
+    *) die "Option inconnue : $1" ;;
+  esac
+done
+
+[ "$(uname -s)" = Linux ] || die "Ce script se lance sur le slot Ultra en SSH, pas sur ton Mac."
+[ "$(id -u)" -ne 0 ] || die "Utilise ton compte normal, sans root ni sudo."
+for command_name in curl python3 systemctl journalctl app-ports ss; do
+  command -v "$command_name" >/dev/null 2>&1 || die "Outil manquant : $command_name."
+done
+[ -d "${HOME:-}" ] || die "Dossier personnel introuvable."
+if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "/run/user/$(id -u)" ]; then
+  export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+systemctl --user show-environment >/dev/null 2>&1 ||
+  die "Le gestionnaire systemd utilisateur ne répond pas. Rien n'est installé ; vérifier la session SSH avec Ultra."
+LINGER=inconnu
+if command -v loginctl >/dev/null 2>&1; then
+  LINGER=$(loginctl show-user "$(id -u)" -p Linger --value 2>/dev/null) || LINGER=inconnu
+fi
+case "$LINGER" in
+  yes) printf 'Persistance utilisateur : Linger=yes. Le démarrage sans session SSH devra être testé.\n' ;;
+  no) printf 'Persistance utilisateur : Linger=no. Maintien hors connexion et démarrage sans SSH à confirmer avec Ultra.\n' ;;
+  *) printf 'Persistance utilisateur : indéterminée. Maintien hors connexion et démarrage sans SSH à vérifier sur le slot.\n' ;;
+esac
+for variable_name in XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME; do
+  variable_value=${!variable_name:-}
+  case "$variable_value" in ''|"$HOME"/*) ;; *) die "$variable_name pointe hors du home." ;; esac
+done
+for variable_name in C411_INSTALL_ENV_FILE C411_INSTALL_MANIFEST_SHA256 INSTALL_SH_ROOT; do
+  [ -z "${!variable_name:-}" ] || die "Ouvre une session SSH sans la variable héritée $variable_name."
+done
+[ -z "$VERSION" ] || [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Version attendue : X.Y.Z."
+
+BIN="$HOME/.local/bin/c411-seedbox"
+STATE="$HOME/.local/share/c411-seedbox"
+CONF="$HOME/.config/c411-seedbox-ultra"
+DOWNLOADS="$HOME/downloads/c411"
+UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+UNIT="$UNIT_DIR/c411-seedbox.service"
+WORK= STARTED=0 OWN_STATE=0 COMMITTED=0
+EXISTING_INSTALL=0
+existing_install() {
+  if [ "$DIAGNOSTIC" -eq 0 ]; then die "$1 Aucun remplacement automatique."; fi
+  EXISTING_INSTALL=1
+}
+
+# The official installer can migrate an old c411d identity. This wrapper
+# deliberately refuses that situation before invoking it.
+for existing in "$BIN" "$STATE" "$CONF" "$HOME/.local/bin/c411d" \
+  "$HOME/.local/share/c411d" "${XDG_DATA_HOME:-$HOME/.local/share}/c411d" \
+  "${XDG_DATA_HOME:-$HOME/.local/share}/c411-seedbox" \
+  "${XDG_CONFIG_HOME:-$HOME/.config}/c411-seedbox" \
+  "$UNIT" "$UNIT.d"; do
+  [ ! -e "$existing" ] && [ ! -L "$existing" ] || existing_install "Installation existante : $existing."
+done
+if systemctl --user cat c411-seedbox.service >/dev/null 2>&1; then
+  existing_install "Un service utilisateur c411-seedbox existe déjà."
+fi
+if command -v tmux >/dev/null 2>&1 && tmux has-session -t '=c411-seedbox' 2>/dev/null; then
+  existing_install "Une ancienne session tmux c411-seedbox existe déjà."
+fi
+if [ "$DIAGNOSTIC" -eq 1 ] && [ "$EXISTING_INSTALL" -eq 1 ]; then
+  printf '\nInstallation existante détectée : diagnostic uniquement, aucune migration.\n'
+  if [ -x "$BIN" ]; then "$BIN" --version; fi
+  systemctl --user show c411-seedbox.service -p LoadState -p ActiveState -p SubState -p Restart -p RestartUSec
+  printf 'Activation du service : '
+  systemctl --user is-enabled c411-seedbox.service || true
+  diagnostic_pid=$(systemctl --user show c411-seedbox.service -p MainPID --value)
+  if [[ "$diagnostic_pid" =~ ^[0-9]+$ ]] && [ "$diagnostic_pid" -gt 0 ]; then
+    printf 'Sockets actuels du processus (protocole, adresse locale) :\n'
+    listeners=$(ss -Htulnp) || die "Impossible de lire les sockets du processus."
+    current_sockets=$(printf '%s\n' "$listeners" |
+      awk -v pid="$diagnostic_pid" 'index($0,"pid=" pid ","){print $1, $5}' | sort -u)
+    if [ -n "$current_sockets" ]; then printf '%s\n' "$current_sockets"
+    else printf 'Aucun socket visible pour ce PID ; le diagnostic réseau reste incomplet.\n'; fi
+  fi
+  printf '\nLes ports proposés ci-dessous concernent une nouvelle installation ; ils ne remplacent aucun réglage existant.\n'
+fi
+
+# Resolve symlinks before permitting writes; a displayed /home path may itself
+# be a legitimate symlink on Ultra, so compare both paths after resolution.
+python3 -I - "$HOME" "$HOME/.cache" "$BIN" "$STATE" "$CONF" "$DOWNLOADS" "$UNIT_DIR" <<'PY'
+import os, sys
+root = os.path.realpath(sys.argv[1])
+for path in sys.argv[2:]:
+    real = os.path.realpath(path)
+    if os.path.commonpath([root, real]) != root or real == root:
+        sys.exit('Chemin effectif hors du home : ' + path)
+PY
+
+FREE=$(app-ports free) || die "app-ports free a échoué."
+PORTS=$(printf '%s\n' "$FREE" | awk '$1 ~ /^[0-9]+$/ && $1 >= 1024 && $1 <= 65535 { print $1 }' | sort -nu)
+[ -n "$PORTS" ] || die "Aucun port libre reconnu dans la sortie app-ports free."
+occupied() {
+  local listeners
+  listeners=$(ss -Htuln) || die "Impossible de lire les ports avec ss."
+  printf '%s\n' "$listeners" | awk -v p="$1" '{n=split($5,a,":"); if(a[n]==p) found=1} END{exit !found}'
+}
+available() {
+  [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -ge 1024 ] && [ "$1" -le 65535 ] &&
+    printf '%s\n' "$PORTS" | grep -qx "$1" && ! occupied "$1"
+}
+if [ -z "$PORT_APP" ]; then
+  for candidate in $PORTS; do
+    if [ "$candidate" != "$PORT_PAIRS" ] && available "$candidate"; then PORT_APP=$candidate; break; fi
+  done
+fi
+if [ -z "$PORT_PAIRS" ]; then
+  for candidate in $PORTS; do
+    if [ "$candidate" != "$PORT_APP" ] && available "$candidate"; then PORT_PAIRS=$candidate; break; fi
+  done
+fi
+available "$PORT_APP" || die "Port de l'application absent des ports libres Ultra ou déjà occupé."
+available "$PORT_PAIRS" || die "Port des pairs absent des ports libres Ultra ou déjà occupé."
+[ "$PORT_APP" != "$PORT_PAIRS" ] || die "Deux ports différents sont nécessaires."
+printf 'Application : %s/TCP\nTransport peer : %s/UDP\nPairs BitTorrent : %s/TCP\nTéléchargements : %s\n' "$PORT_APP" "$PORT_APP" "$PORT_PAIRS" "$DOWNLOADS"
+if [ "$DIAGNOSTIC" -eq 1 ]; then
+  printf 'Diagnostic terminé. Aucun téléchargement ni changement effectué.\n'; exit 0
+fi
+[[ -t 0 ]] || die "Lance le fichier depuis un terminal SSH interactif pour répondre aux questions."
+printf 'Le port de l’application doit aussi être attribué en UDP par Ultra.\n'
+read -r -p 'Confirmer ces ports TCP/UDP et installer C411 pour ce compte ? [o/N] ' answer
+case "$answer" in o|O|oui|Oui) ;; *) printf 'Installation annulée.\n'; exit 0 ;; esac
+
+cleanup() {
+  local result=$?
+  trap - EXIT
+  if [ "$COMMITTED" -eq 0 ]; then
+    if [ "$STARTED" -eq 1 ]; then
+      systemctl --user disable --now c411-seedbox.service >/dev/null 2>&1 || true
+    fi
+    # Keep state/configuration if init has run: they may contain an identity.
+    if [ "$OWN_STATE" -eq 1 ]; then
+      printf 'Installation incomplète, serveur arrêté. Configuration conservée : %s\n' "$STATE" >&2
+    fi
+  fi
+  [ -z "$WORK" ] || rm -rf -- "$WORK"
+  exit "$result"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+mkdir -p "$HOME/.cache"
+WORK=$(mktemp -d "$HOME/.cache/c411-ultra.XXXXXXXX")
+mkdir "$WORK/tmp"
+
+# This is the documented official manual installer. It verifies the signed
+# release manifest and the binary. Do not replace it with the community script.
+channel=${VERSION:-latest}
+curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+  --connect-timeout 15 --max-time 120 \
+  "https://app.c411.org/seedbox/$channel/install.sh" -o "$WORK/install.sh"
+bash -n "$WORK/install.sh"
+installer_args=(--prefix "$WORK/bin" --state-dir "$WORK/stage-state" --no-init)
+[ -z "$VERSION" ] || installer_args+=(--version "$VERSION")
+(
+  for name in ${!C411_SEEDBOX_@}; do
+    [ "$name" = C411_SEEDBOX_TOKEN ] || unset "$name"
+  done
+  unset C411D_SITE C411D_TOKEN
+  TMPDIR="$WORK/tmp" bash "$WORK/install.sh" "${installer_args[@]}"
+)
+STAGED="$WORK/bin/c411-seedbox"
+[ -x "$STAGED" ] || die "Le binaire officiel n'a pas été installé dans le dossier temporaire."
+RUN_HELP=$("$STAGED" run --help)
+INIT_HELP=$("$STAGED" init --help)
+if ! printf '%s\n' "$RUN_HELP" | grep -q -- '--strict-ports' ||
+   ! printf '%s\n' "$INIT_HELP" | grep -q -- '--strict-ports'; then
+  die "Cette version ne propose pas les ports stricts du PR 601. Aucun serveur démarré ; installation temporaire supprimée. Attendre une version officielle compatible."
+fi
+
+# Only explicit C411 configuration reaches init/run, never the install token
+# or unrelated inherited C411_SEEDBOX_* variables.
+mkdir -p "$(dirname "$CONF")" "$(dirname "$STATE")" "$HOME/.local/bin" "$DOWNLOADS"
+mkdir "$CONF" || die "Le dossier de configuration vient d'être créé par une autre installation."
+mkdir "$STATE" || die "Un état C411 vient d'apparaître. Il est laissé intact."
+OWN_STATE=1
+cat >"$CONF/server.env" <<EOF
+C411_SEEDBOX_LISTEN__ADDR=0.0.0.0
+C411_SEEDBOX_LISTEN__PORT=$PORT_APP
+C411_SEEDBOX_LISTEN__STRICT_PORTS=true
+C411_SEEDBOX_ENGINE__LISTEN_PORT=$PORT_PAIRS
+C411_SEEDBOX_ENGINE__UPNP=false
+C411_SEEDBOX_PEER__ENABLED=true
+C411_SEEDBOX_PEER__PORT=$PORT_APP
+C411_SEEDBOX_PEER__PORTMAP=false
+C411_SEEDBOX_PEER__MDNS=false
+C411_SEEDBOX_PEER__PUNCH=false
+C411_SEEDBOX_RENDEZVOUS__ENABLED=false
+C411_SEEDBOX_WEB__ENABLED=false
+EOF
+cat >"$CONF/run.sh" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+for name in ${!C411_SEEDBOX_@}; do unset "$name"; done
+unset C411D_TOKEN C411D_SITE
+set -a
+. "$HOME/.config/c411-seedbox-ultra/server.env"
+set +a
+exec "$HOME/.local/bin/c411-seedbox" --state-dir "$HOME/.local/share/c411-seedbox" run --strict-ports --allow-public
+EOF
+chmod 600 "$CONF/server.env"
+chmod 700 "$CONF/run.sh"
+install -m 755 "$STAGED" "$BIN"
+with_server_environment() (
+  for name in ${!C411_SEEDBOX_@}; do unset "$name"; done
+  unset C411D_TOKEN C411D_SITE
+  set -a; . "$CONF/server.env"; set +a
+  "$BIN" --state-dir "$STATE" "$@"
+)
+with_server_environment init --strict-ports --downloads "$DOWNLOADS"
+with_server_environment ports --offline --check >"$CONF/preflight.log" 2>&1 ||
+  die "Précontrôle natif des ports en échec. Aucun serveur démarré. Voir $CONF/preflight.log"
+# A gated download token, if retained by the official installer, stays private.
+# Do not print it or copy unknown temporary state into the installed identity.
+
+available "$PORT_APP" && available "$PORT_PAIRS" || die "Un port est devenu occupé pendant l'installation. Aucun démarrage."
+mkdir -p "$UNIT_DIR"
+# noclobber prevents replacing a unit created by another concurrent installer.
+(
+  set -o noclobber
+  cat >"$UNIT" <<'EOF'
+[Unit]
+Description=C411 seedbox — Ultra, compte utilisateur
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+ExecStart=/bin/bash "%h/.config/c411-seedbox-ultra/run.sh"
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=c411-seedbox
+
+[Install]
+WantedBy=default.target
+EOF
+) || die "Impossible de créer le service utilisateur sans remplacer un fichier existant."
+systemctl --user daemon-reload
+STARTED=1
+systemctl --user start c411-seedbox.service ||
+  die "Le service n'a pas démarré. Diagnostic : journalctl --user -u c411-seedbox -n 50 --no-pager"
+PID=0
+for attempt in {1..20}; do
+  PID=$(systemctl --user show c411-seedbox.service -p MainPID --value)
+  if [[ "$PID" =~ ^[0-9]+$ ]] && [ "$PID" -gt 0 ]; then break; fi
+  sleep 0.25
+done
+[[ "$PID" =~ ^[0-9]+$ ]] && [ "$PID" -gt 0 ] ||
+  die "Impossible d'identifier le processus du service. Consulter journalctl --user -u c411-seedbox."
+
+# Audit actual owned listening/unconnected sockets. The new strict-port
+# preflight acts before startup; this independent check verifies the result.
+python3 -I - "$PID" "$PORT_APP" "$PORT_PAIRS" <<'PY'
+import os, sys, time
+pid, app, bt = map(int, sys.argv[1:])
+def sockets():
+    owned = set()
+    for f in os.listdir('/proc/%d/fd' % pid):
+        try: link = os.readlink('/proc/%d/fd/%s' % (pid, f))
+        except FileNotFoundError: continue
+        if link.startswith('socket:['): owned.add(link[8:-1])
+    result = []
+    for table in ('tcp', 'tcp6', 'udp', 'udp6'):
+        with open('/proc/%d/net/%s' % (pid, table)) as f:
+            for line in list(f)[1:]:
+                fields = line.split()
+                if fields[9] in owned and fields[3] == ('0A' if table.startswith('tcp') else '07'):
+                    result.append((table, int(fields[1].rsplit(':', 1)[1], 16)))
+    return result
+for _ in range(60):
+    current = sockets()
+    bad = [(kind, port) for kind, port in current if (port not in (app, bt) if kind.startswith('tcp') else port != app)]
+    if bad: sys.exit('Ports inattendus : %s. Arrêt du serveur.' % bad)
+    tcp = {port for kind, port in current if kind.startswith('tcp')}
+    udp = {port for kind, port in current if kind.startswith('udp')}
+    if {app, bt} <= tcp and app in udp: break
+    time.sleep(0.5)
+else: sys.exit('Les ports TCP/UDP attendus ne sont pas prêts. Arrêt du serveur.')
+print('Ports du processus vérifiés :', current)
+PY
+systemctl --user is-active --quiet c411-seedbox.service || die "Le service s'est arrêté pendant sa vérification."
+[ "$(systemctl --user show c411-seedbox.service -p MainPID --value)" = "$PID" ] ||
+  die "Le service a redémarré pendant le contrôle des ports. Consulter le journal avant de poursuivre."
+# A running service with listening sockets is not necessarily ready to answer
+# its API, as observed during the user's restart test.
+READY=0
+for attempt in {1..60}; do
+  systemctl --user is-active --quiet c411-seedbox.service || die "Le service s'est arrêté avant d'être prêt."
+  if with_server_environment status --quiet >/dev/null 2>&1; then READY=1; break; fi
+  sleep 0.5
+done
+[ "$READY" -eq 1 ] || die "Le service fonctionne mais son API ne répond pas. Consulter journalctl --user -u c411-seedbox."
+[ "$(systemctl --user show c411-seedbox.service -p MainPID --value)" = "$PID" ] ||
+  die "Le processus a changé pendant l'attente de son API. Vérifier le journal."
+check_live_ports() {
+  local log=$1 attempt
+  for attempt in {1..60}; do
+    systemctl --user is-active --quiet c411-seedbox.service || die 'Le service s’est arrêté pendant le contrôle des ports.'
+    [ "$(systemctl --user show c411-seedbox.service -p MainPID --value)" = "$PID" ] || die 'Le PID du service a changé pendant le contrôle des ports.'
+    if with_server_environment ports --check --json >"$log" 2>&1; then
+      python3 -I - "$log" <<'PYLIVE'
+import json, sys
+with open(sys.argv[1]) as stream:
+    result = json.load(stream)
+report = result.get('report', {})
+if result.get('ok') is not True or report.get('mode') != 'live' or report.get('strict_ports') is not True:
+    sys.exit('Le diagnostic doit confirmer un rapport live en ports stricts ; refus du résultat hors ligne.')
+PYLIVE
+      return
+    fi
+    # Only the published startup/unsupported-route response is retried.
+    # Bind failures, invalid configuration and other errors stop immediately.
+    if ! grep -Fq 'the running daemon does not expose /admin/ports' "$log"; then
+      die "Contrôle natif des ports en échec : $log"
+    fi
+    [ "$attempt" -ne 1 ] || printf 'Rapport des ports indisponible ; attente du diagnostic live…\n'
+    sleep 0.5
+  done
+  die "Diagnostic live des ports toujours indisponible après 60 tentatives : $log"
+}
+check_live_ports "$CONF/ports.log"
+systemctl --user enable c411-seedbox.service
+COMMITTED=1
+printf '\nC411 installé ; service utilisateur actif et activé.\n'
+printf 'État : systemctl --user status c411-seedbox --no-pager\n'
+printf 'Journaux : journalctl --user -u c411-seedbox -n 50 --no-pager\n'
+printf 'Arrêter : systemctl --user stop c411-seedbox\n'
+printf 'Relancer : systemctl --user restart c411-seedbox\n'
+if [ "$LINGER" != yes ]; then
+  printf 'Le démarrage sans connexion SSH reste à valider avec Ultra (Linger=%s).\n' "$LINGER"
+fi
+printf '\nAppairage : copie la ligne c411:// dans ton application, sans la partager.\n'
+if ! with_server_environment pair --new; then
+  printf "C411 est installé et actif, mais l'appairage a échoué. Pour réessayer :\n" >&2
+  printf '  %q --state-dir %q pair --new\n' "$BIN" "$STATE" >&2
+fi
