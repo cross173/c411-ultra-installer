@@ -1,0 +1,28 @@
+# C411 Ultra Installer
+
+Installation communautaire de c411-seedbox sur Ultra.cc, sans root ni Docker,
+avec un service utilisateur.
+
+**Version expérimentale pour testeurs. Aucune version stable publiée.**
+Ce projet est indépendant de C411 et du support Ultra.cc.
+
+## Commencer
+
+Suivre le [tutoriel pas à pas](docs/TUTORIEL-ULTRA.md). Il inclut les commandes,
+les résultats attendus et une fiche de retour.
+
+- Pour une installation neuve uniquement : aucune mise à jour ou migration
+  d’une installation existante.
+- Serveur ciblé : c411-seedbox **0.21.1**.
+- Deux numéros attribués par Ultra : le premier en TCP et UDP, le second en TCP.
+- Diagnostic en lecture seule avant installation.
+- Ports stricts, contrôle des sockets et rapport natif live avant activation.
+
+Le serveur et un service temporaire ont été testés sur Ultra : connexion
+sans VPN, téléchargement et reconnexion après redémarrage sans réappairage.
+Le parcours complet d’installation permanente attend le premier test utilisateur.
+
+Ne jamais publier de jeton personnel, code d’appairage `c411://`, QR code
+ou journal contenant ces informations.
+
+Le tutoriel télécharge une copie précise du script pour reproduire le test.
