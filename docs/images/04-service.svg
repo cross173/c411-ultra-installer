@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="310" viewBox="0 0 1000 310" role="img" aria-label="Exemple illustré — les deux résultats attendus">
+<rect width="1000" height="310" rx="16" fill="#101b2c"/>
+<path d="M16 0h968a16 16 0 0 1 16 16v36H0V16A16 16 0 0 1 16 0" fill="#22334d"/>
+<circle cx="24" cy="25" r="6" fill="#ff746c"/><circle cx="45" cy="25" r="6" fill="#ffc76b"/><circle cx="66" cy="25" r="6" fill="#63ddab"/>
+<text x="95" y="32" fill="#edf3ff" font-family="sans-serif" font-size="18">Exemple illustré — les deux résultats attendus</text>
+<text x="30" y="100" fill="#acbdd3" font-family="monospace" font-size="18">systemctl --user status c411-seedbox --no-pager</text><text x="30" y="134" fill="#72e5b5" font-family="monospace" font-size="18">Active: active (running)</text><text x="30" y="168" fill="#edf3ff" font-family="monospace" font-size="18"></text><text x="30" y="202" fill="#acbdd3" font-family="monospace" font-size="18">systemctl --user is-enabled c411-seedbox</text><text x="30" y="236" fill="#72e5b5" font-family="monospace" font-size="18">enabled</text>
+<text x="30" y="288" fill="#acbdd3" font-family="sans-serif" font-size="15">Exemple illustré. Le PID, la date et la consommation mémoire varient selon le serveur.</text></svg>

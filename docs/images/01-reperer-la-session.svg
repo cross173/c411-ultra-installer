@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="344" viewBox="0 0 1000 344" role="img" aria-label="Repère visuel — sur quel ordinateur êtes-vous ?">
+<rect width="1000" height="344" rx="16" fill="#101b2c"/>
+<path d="M16 0h968a16 16 0 0 1 16 16v36H0V16A16 16 0 0 1 16 0" fill="#22334d"/>
+<circle cx="24" cy="25" r="6" fill="#ff746c"/><circle cx="45" cy="25" r="6" fill="#ffc76b"/><circle cx="66" cy="25" r="6" fill="#63ddab"/>
+<text x="95" y="32" fill="#edf3ff" font-family="sans-serif" font-size="18">Repère visuel — sur quel ordinateur êtes-vous ?</text>
+<text x="30" y="100" fill="#ffd381" font-family="monospace" font-size="18">SUR VOTRE ORDINATEUR</text><text x="30" y="134" fill="#edf3ff" font-family="monospace" font-size="18">Mac : prenom@Mac ~ %   |   Windows : PS C:\Users\prenom&gt;</text><text x="30" y="168" fill="#72e5b5" font-family="monospace" font-size="18">ssh VOTRE_UTILISATEUR@VOTRE_SERVEUR</text><text x="30" y="202" fill="#edf3ff" font-family="monospace" font-size="18"></text><text x="30" y="236" fill="#ffd381" font-family="monospace" font-size="18">APRÈS CONNEXION : SUR ULTRA</text><text x="30" y="270" fill="#72e5b5" font-family="monospace" font-size="18">utilisateur@serveur:~$  ← les commandes suivantes vont ici</text>
+<text x="30" y="322" fill="#acbdd3" font-family="sans-serif" font-size="15">Schéma pédagogique. Les noms sont fictifs ; ne recopiez pas le début de ligne.</text></svg>
