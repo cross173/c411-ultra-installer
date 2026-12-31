@@ -62,6 +62,10 @@ d’appairage. Ne partager ni ce code, ni le QR code.
 Dans C411, ajouter une **nouvelle** seedbox avec ce code, sans retirer
 l’habituelle. Repérer celle qui vient d’être ajoutée avant le test.
 
+Si l’installeur demande un jeton de téléchargement, il indique la page
+[Seedbox C411](https://app.c411.org/seedbox) où le récupérer. Aucun jeton
+n’est à préparer lorsque le téléchargement est accessible sans authentification.
+
 Le succès attendu est :
 
 ```text
