@@ -162,11 +162,17 @@ cleanup() {
   trap - EXIT
   if [ "$COMMITTED" -eq 0 ]; then
     if [ "$STARTED" -eq 1 ]; then
-      systemctl --user disable --now c411-seedbox.service >/dev/null 2>&1 || true
+      systemctl --user show c411-seedbox.service -p MainPID -p ActiveState -p SubState -p Result -p ExecMainCode -p ExecMainStatus >"$CONF/service-failure.log" 2>/dev/null || true
+      if systemctl --user disable --now c411-seedbox.service >/dev/null 2>&1; then
+        printf 'Service créé arrêté et désactivé après échec du contrôle.\n'
+      else
+        printf 'Impossible de confirmer l’arrêt du service créé. Vérifier systemctl --user status c411-seedbox.\n' >&2
+        result=1
+      fi
     fi
     # Keep state/configuration if init has run: they may contain an identity.
     if [ "$OWN_STATE" -eq 1 ]; then
-      printf 'Installation incomplète, serveur arrêté. Configuration conservée : %s\n' "$STATE" >&2
+      printf 'Installation incomplète. Identité et configuration conservées : %s\n' "$STATE" >&2
     fi
   fi
   [ -z "$WORK" ] || rm -rf -- "$WORK"
@@ -186,6 +192,7 @@ curl --fail --silent --show-error --location --proto '=https' --proto-redir '=ht
   --connect-timeout 15 --max-time 120 \
   "https://app.c411.org/seedbox/$channel/install.sh" -o "$WORK/install.sh"
 bash -n "$WORK/install.sh"
+printf 'Préparation du binaire officiel ; aucun démarrage manuel ne sera nécessaire.\n'
 installer_args=(--prefix "$WORK/bin" --state-dir "$WORK/stage-state" --no-init)
 [ -z "$VERSION" ] || installer_args+=(--version "$VERSION")
 (
@@ -194,7 +201,10 @@ installer_args=(--prefix "$WORK/bin" --state-dir "$WORK/stage-state" --no-init)
   done
   unset C411D_SITE C411D_TOKEN
   TMPDIR="$WORK/tmp" bash "$WORK/install.sh" "${installer_args[@]}"
-)
+) | sed '/^Start it, then pair a device:$/,$d'
+# Preserve the official installer's failure through pipefail, and leave its
+# stderr/token prompt attached to the terminal. Only its generic next steps
+# are hidden: this wrapper owns initialization, startup and pairing.
 STAGED="$WORK/bin/c411-seedbox"
 [ -x "$STAGED" ] || die "Le binaire officiel n'a pas été installé dans le dossier temporaire."
 RUN_HELP=$("$STAGED" run --help)
@@ -243,7 +253,8 @@ with_server_environment() (
   set -a; . "$CONF/server.env"; set +a
   "$BIN" --state-dir "$STATE" "$@"
 )
-with_server_environment init --strict-ports --downloads "$DOWNLOADS"
+with_server_environment init --strict-ports --downloads "$DOWNLOADS" >"$CONF/init.log" 2>&1 ||
+  die "Initialisation en échec. Voir $CONF/init.log ; ne supprimer aucun fichier."
 with_server_environment ports --offline --check >"$CONF/preflight.log" 2>&1 ||
   die "Précontrôle natif des ports en échec. Aucun serveur démarré. Voir $CONF/preflight.log"
 # A gated download token, if retained by the official installer, stays private.
@@ -280,59 +291,49 @@ systemctl --user daemon-reload
 STARTED=1
 systemctl --user start c411-seedbox.service ||
   die "Le service n'a pas démarré. Diagnostic : journalctl --user -u c411-seedbox -n 50 --no-pager"
+# MainPID alone can describe a process that is still starting. Wait for a
+# healthy local API and readable /proc belonging to the SAME active PID.
+# Startup transitions are tolerated within this bounded window. Once ready,
+# the PID is pinned for all native and independent socket checks.
 PID=0
-for attempt in {1..20}; do
-  PID=$(systemctl --user show c411-seedbox.service -p MainPID --value)
-  if [[ "$PID" =~ ^[0-9]+$ ]] && [ "$PID" -gt 0 ]; then break; fi
-  sleep 0.25
-done
-[[ "$PID" =~ ^[0-9]+$ ]] && [ "$PID" -gt 0 ] ||
-  die "Impossible d'identifier le processus du service. Consulter journalctl --user -u c411-seedbox."
-
-# Audit actual owned listening/unconnected sockets. The new strict-port
-# preflight acts before startup; this independent check verifies the result.
-python3 -I - "$PID" "$PORT_APP" "$PORT_PAIRS" <<'PY'
-import os, sys, time
-pid, app, bt = map(int, sys.argv[1:])
-def sockets():
-    owned = set()
-    for f in os.listdir('/proc/%d/fd' % pid):
-        try: link = os.readlink('/proc/%d/fd/%s' % (pid, f))
-        except FileNotFoundError: continue
-        if link.startswith('socket:['): owned.add(link[8:-1])
-    result = []
-    for table in ('tcp', 'tcp6', 'udp', 'udp6'):
-        with open('/proc/%d/net/%s' % (pid, table)) as f:
-            for line in list(f)[1:]:
-                fields = line.split()
-                if fields[9] in owned and fields[3] == ('0A' if table.startswith('tcp') else '07'):
-                    result.append((table, int(fields[1].rsplit(':', 1)[1], 16)))
-    return result
-for _ in range(60):
-    current = sockets()
-    bad = [(kind, port) for kind, port in current if (port not in (app, bt) if kind.startswith('tcp') else port != app)]
-    if bad: sys.exit('Ports inattendus : %s. Arrêt du serveur.' % bad)
-    tcp = {port for kind, port in current if kind.startswith('tcp')}
-    udp = {port for kind, port in current if kind.startswith('udp')}
-    if {app, bt} <= tcp and app in udp: break
-    time.sleep(0.5)
-else: sys.exit('Les ports TCP/UDP attendus ne sont pas prêts. Arrêt du serveur.')
-print('Ports du processus vérifiés :', current)
-PY
-systemctl --user is-active --quiet c411-seedbox.service || die "Le service s'est arrêté pendant sa vérification."
-[ "$(systemctl --user show c411-seedbox.service -p MainPID --value)" = "$PID" ] ||
-  die "Le service a redémarré pendant le contrôle des ports. Consulter le journal avant de poursuivre."
-# A running service with listening sockets is not necessarily ready to answer
-# its API, as observed during the user's restart test.
 READY=0
+printf 'Attente du démarrage du service et de son API…\n'
 for attempt in {1..60}; do
-  systemctl --user is-active --quiet c411-seedbox.service || die "Le service s'est arrêté avant d'être prêt."
-  if with_server_environment status --quiet >/dev/null 2>&1; then READY=1; break; fi
+  if systemctl --user is-failed --quiet c411-seedbox.service; then
+    die 'Le service est en échec. Lire : journalctl --user -u c411-seedbox -n 50 --no-pager'
+  fi
+  if systemctl --user is-active --quiet c411-seedbox.service; then
+    candidate_pid=$(systemctl --user show c411-seedbox.service -p MainPID --value)
+    if [[ "$candidate_pid" =~ ^[0-9]+$ ]] && [ "$candidate_pid" -gt 0 ] &&
+       with_server_environment status --quiet >/dev/null 2>&1; then
+      if python3 -I - "$candidate_pid" >/dev/null 2>&1 <<'PYREADY'
+import os, sys
+def process_visible():
+    directory = '/proc/%d' % int(sys.argv[1])
+    try:
+        os.listdir(directory + '/fd')
+        for table in ('tcp', 'tcp6', 'udp', 'udp6'):
+            with open(directory + '/net/' + table):
+                pass
+    except OSError:
+        return False
+    return True
+sys.exit(0 if process_visible() else 1)
+PYREADY
+      then
+        current_pid=$(systemctl --user show c411-seedbox.service -p MainPID --value)
+        if [ "$candidate_pid" = "$current_pid" ] &&
+           systemctl --user is-active --quiet c411-seedbox.service; then
+          PID=$current_pid
+          READY=1
+          break
+        fi
+      fi
+    fi
+  fi
   sleep 0.5
 done
-[ "$READY" -eq 1 ] || die "Le service fonctionne mais son API ne répond pas. Consulter journalctl --user -u c411-seedbox."
-[ "$(systemctl --user show c411-seedbox.service -p MainPID --value)" = "$PID" ] ||
-  die "Le processus a changé pendant l'attente de son API. Vérifier le journal."
+[ "$READY" -eq 1 ] || die 'Service non prêt après 60 tentatives : API indisponible ou processus /proc inaccessible. Lire : journalctl --user -u c411-seedbox -n 50 --no-pager'
 check_live_ports() {
   local log=$1 attempt
   for attempt in {1..60}; do
@@ -360,6 +361,49 @@ PYLIVE
   die "Diagnostic live des ports toujours indisponible après 60 tentatives : $log"
 }
 check_live_ports "$CONF/ports.log"
+# Audit actual owned listening/unconnected sockets. The new strict-port
+# preflight acts before startup; this independent check verifies the result.
+if python3 -I - "$PID" "$PORT_APP" "$PORT_PAIRS" <<'PY'
+import os, sys, time
+pid, app, bt = map(int, sys.argv[1:])
+def sockets():
+    owned = set()
+    for f in os.listdir('/proc/%d/fd' % pid):
+        try: link = os.readlink('/proc/%d/fd/%s' % (pid, f))
+        except FileNotFoundError: continue
+        if link.startswith('socket:['): owned.add(link[8:-1])
+    result = []
+    for table in ('tcp', 'tcp6', 'udp', 'udp6'):
+        with open('/proc/%d/net/%s' % (pid, table)) as f:
+            for line in list(f)[1:]:
+                fields = line.split()
+                if fields[9] in owned and fields[3] == ('0A' if table.startswith('tcp') else '07'):
+                    result.append((table, int(fields[1].rsplit(':', 1)[1], 16)))
+    return result
+for _ in range(60):
+    try:
+        current = sockets()
+    except FileNotFoundError:
+        sys.exit('Le PID du service n’est pas visible dans /proc : processus terminé, redémarré ou visibilité /proc limitée.')
+    except PermissionError:
+        sys.exit('Accès aux sockets du processus refusé ; contrôle des ports impossible.')
+    bad = [(kind, port) for kind, port in current if (port not in (app, bt) if kind.startswith('tcp') else port != app)]
+    if bad: sys.exit('Ports inattendus : %s. Arrêt du serveur.' % bad)
+    tcp = {port for kind, port in current if kind.startswith('tcp')}
+    udp = {port for kind, port in current if kind.startswith('udp')}
+    if {app, bt} <= tcp and app in udp: break
+    time.sleep(0.5)
+else: sys.exit('Les ports TCP/UDP attendus ne sont pas prêts. Arrêt du serveur.')
+print('Ports du processus vérifiés :', current)
+PY
+then
+  :
+else
+  die "Contrôle des ports impossible. Lire : journalctl --user -u c411-seedbox -n 50 --no-pager. Ne pas lancer run ou pair manuellement."
+fi
+systemctl --user is-active --quiet c411-seedbox.service || die "Le service s'est arrêté pendant sa vérification."
+[ "$(systemctl --user show c411-seedbox.service -p MainPID --value)" = "$PID" ] ||
+  die "Le service a redémarré pendant le contrôle des ports. Consulter le journal avant de poursuivre."
 systemctl --user enable c411-seedbox.service
 COMMITTED=1
 printf '\nC411 installé ; service utilisateur actif et activé.\n'
