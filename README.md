@@ -21,17 +21,6 @@ Une [édition HTML autonome](docs/index.html) peut être téléchargée puis
 ouverte dans un navigateur pour les boutons de copie et « Imprimer / PDF ».
 Les images sont intégrées au fichier.
 
-## Pour le forum
-
-- [Tutoriel Markdown prêt à copier](forum/01-tutoriel-ultra.md)
-- [Message expliquant le correctif des ports](forum/02-correctif-ports.md)
-- [Comment copier les textes et conserver les images](forum/README.md)
-- [Télécharger le kit complet avec les images](https://raw.githubusercontent.com/cross173/c411-ultra-installer/main/forum/kit-forum.zip)
-
-Les images des exports sont des PNG accessibles sans connexion. Les panneaux
-pédagogiques sont identifiés comme exemples ; les captures officielles Ultra
-sont attribuées. Les textes ne sont pas envoyés automatiquement sur le forum.
-
 ## Ce qui a été vérifié
 
 Le parcours complet avec `--essai-isole` a été exécuté sur Ultra : installation,

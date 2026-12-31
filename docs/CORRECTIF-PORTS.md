@@ -7,8 +7,8 @@ ouvre réellement.
 
 La version **c411-seedbox 0.21.1** apporte le mode **ports stricts**, issu du
 [PR C411 nº 601](https://git.c411.org/c411/c411-app/pulls/601).
-J’ai préparé un installeur communautaire pour appliquer cette configuration
-sur Ultra, sans root ni Docker, puis la vérifier au démarrage.
+L’installeur communautaire applique cette configuration sur Ultra, sans root
+ni Docker, puis la vérifie au démarrage.
 
 ## Pourquoi le choix des ports mérite un contrôle
 
@@ -117,4 +117,4 @@ Pour essayer sans remplacer sa seedbox, le mode séparé est documenté.
 
 Projet communautaire indépendant de C411 et d’Ultra. Les codes d’appairage,
 QR codes, jetons et mots de passe restent privés, y compris dans les retours
-de test publiés sur le forum.
+de test partagés.
