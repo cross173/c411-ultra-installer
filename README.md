@@ -1,44 +1,52 @@
-# C411 Ultra Installer
+# Installer C411 sur Ultra
 
-Installation communautaire de c411-seedbox sur Ultra.cc, sans root ni Docker,
-avec un service utilisateur.
+Installeur communautaire de **c411-seedbox 0.21.1 sur Ultra.cc**, sans root
+ni Docker, avec un service utilisateur.
 
-**Version expérimentale pour testeurs. Aucune version stable publiée.**
-Ce projet est indépendant de C411 et du support Ultra.cc.
+**Projet expérimental, indépendant de C411 et d’Ultra. Aucune version stable publiée.**
 
-## Commencer
+## Choisir son parcours
 
-C411 est déjà installé sur votre compte ? Suivre le
-[guide de test sur le même compte Ultra](docs/ESSAI-MEME-COMPTE.md).
-Le mode `--essai-isole` du même installeur utilise un dossier et un service
-distincts, avec un nettoyage confirmé après le test. Ce mode a été validé
-sur Ultra jusqu’au nettoyage.
+| Votre situation | Guide à suivre |
+| --- | --- |
+| C411 n’est pas installé sur ce compte Ultra | [Installation pas à pas pour débutants](docs/TUTORIEL-ULTRA.md) |
+| C411 fonctionne déjà et vous voulez tester sans le remplacer | [Essai séparé sur le même compte](docs/ESSAI-MEME-COMPTE.md) |
+| Vous voulez comprendre les ports et le correctif | [Explication et résultats des essais](docs/CORRECTIF-PORTS.md) |
 
-Suivre le [tutoriel illustré pour débutants](docs/TUTORIEL-ULTRA.md) :
-Mac et Windows, captures de connexion SSH, exemples du terminal, aide en
-cas d’erreur et fiche de retour.
+Le tutoriel contient les étapes Mac/Windows, des captures de connexion SSH,
+des exemples illustrés du terminal, les commandes, les résultats attendus
+et une aide en cas d’erreur. Il télécharge une copie précise du script.
 
-Une [version HTML autonome](docs/index.html) est aussi fournie. Télécharger
-ce fichier et l’ouvrir dans un navigateur pour les boutons de copie et
-« Imprimer / PDF ». Toutes les images sont intégrées au fichier.
+Une [édition HTML autonome](docs/index.html) peut être téléchargée puis
+ouverte dans un navigateur pour les boutons de copie et « Imprimer / PDF ».
+Les images sont intégrées au fichier.
 
-- Pour une installation neuve uniquement : aucune mise à jour ou migration
-  d’une installation existante.
-- Serveur ciblé : c411-seedbox **0.21.1**.
-- Deux numéros attribués par Ultra : le premier en TCP et UDP, le second en TCP.
-- Diagnostic en lecture seule avant installation.
-- Ports stricts, contrôle des sockets et rapport natif live avant activation.
+## Pour le forum
 
-Le serveur et un service temporaire ont été testés sur Ultra : connexion
-sans VPN, téléchargement et reconnexion après redémarrage sans réappairage.
-Le premier test utilisateur a fonctionné après finalisation manuelle du
-démarrage. La nouvelle révision attend une API saine et un processus
-accessible avant les contrôles de ports. Son parcours complet a ensuite été
-validé avec `--essai-isole` : téléchargement, redémarrage, accès après fermeture
-SSH et nettoyage. Le déploiement ordinaire chez un nouvel utilisateur reste
-à confirmer ; aucune version stable n’est annoncée.
+- [Tutoriel Markdown prêt à copier](forum/01-tutoriel-ultra.md)
+- [Message expliquant le correctif des ports](forum/02-correctif-ports.md)
+- [Comment copier les textes et conserver les images](forum/README.md)
 
-Ne jamais publier de jeton personnel, code d’appairage `c411://`, QR code
-ou journal contenant ces informations.
+Les images des exports sont des PNG accessibles sans connexion. Les panneaux
+pédagogiques sont identifiés comme exemples ; les captures officielles Ultra
+sont attribuées. Les textes ne sont pas envoyés automatiquement sur le forum.
 
-Le tutoriel télécharge une copie précise du script pour reproduire le test.
+## Ce qui a été vérifié
+
+Le parcours complet avec `--essai-isole` a été exécuté sur Ultra : installation,
+téléchargement, ports stricts conformes après redémarrage, accès après fermeture
+SSH et nettoyage. Le relevé de l’installation habituelle est resté inchangé.
+
+Le premier test ordinaire avait nécessité une finalisation manuelle sur une
+révision précédente. Le déploiement ordinaire chez un nouvel utilisateur
+reste à confirmer sur la révision corrigée. Un reboot complet du slot et un
+plantage forcé n’ont pas été testés.
+
+L’installation ordinaire refuse de remplacer une installation existante.
+Le script n’effectue pas de migration qBittorrent, de configuration Plex
+ou d’installation de VPN.
+
+## Retours et informations privées
+
+Utiliser la fiche en fin de guide pour décrire le résultat. Ne pas publier de
+jeton, mot de passe, code `c411://`, QR code ou journal contenant des secrets.

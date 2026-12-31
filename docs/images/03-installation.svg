@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="310" viewBox="0 0 1000 310" role="img" aria-label="Exemple illustré — installation réussie">
-<rect width="1000" height="310" rx="16" fill="#101b2c"/>
-<path d="M16 0h968a16 16 0 0 1 16 16v36H0V16A16 16 0 0 1 16 0" fill="#22334d"/>
-<circle cx="24" cy="25" r="6" fill="#ff746c"/><circle cx="45" cy="25" r="6" fill="#ffc76b"/><circle cx="66" cy="25" r="6" fill="#63ddab"/>
-<text x="95" y="32" fill="#edf3ff" font-family="sans-serif" font-size="18">Exemple illustré — installation réussie</text>
-<text x="30" y="100" fill="#72e5b5" font-family="monospace" font-size="18">C411 installé ; service utilisateur actif et activé.</text><text x="30" y="134" fill="#edf3ff" font-family="monospace" font-size="18"></text><text x="30" y="168" fill="#edf3ff" font-family="monospace" font-size="18">Appairage : copie la ligne c411:// dans ton application,</text><text x="30" y="202" fill="#edf3ff" font-family="monospace" font-size="18">sans la partager.</text><text x="30" y="236" fill="#ffd381" font-family="monospace" font-size="18">c411://[CODE PRIVÉ À COPIER DANS C411]</text>
-<text x="30" y="288" fill="#acbdd3" font-family="sans-serif" font-size="15">Exemple illustré. Aucun vrai code ni QR code n’est reproduit.</text></svg>

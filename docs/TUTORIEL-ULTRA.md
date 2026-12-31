@@ -124,7 +124,7 @@ Saisissez ensuite le mot de passe SSH/FTP et appuyez sur Entrée.
 
 Le début de ligne change et indique votre utilisateur et votre serveur Ultra :
 
-![Schéma : différence entre le terminal local et la session SSH Ultra](images/01-reperer-la-session.svg)
+![Schéma : différence entre le terminal local et la session SSH Ultra](images/01-reperer-la-session.png)
 
 **À partir de maintenant, toutes les commandes vont dans cette session SSH.**
 N’ajoutez pas `sudo`. Vous utilisez votre compte habituel.
@@ -153,7 +153,7 @@ bash ~/installer-c411-ultra.sh --diagnostic
 Le diagnostic contrôle le compte et propose les ports de la nouvelle
 installation. Il ne modifie rien et ne redémarre aucun service.
 
-![Exemple illustré d’un diagnostic terminé avec deux numéros de ports](images/02-diagnostic.svg)
+![Exemple illustré d’un diagnostic terminé avec deux numéros de ports](images/02-diagnostic.png)
 
 Les numéros affichés chez vous peuvent être différents. **Ne recopiez pas
 ceux de l’image.** La dernière ligne doit être :
@@ -209,7 +209,7 @@ Le caractère `~` représente votre dossier personnel sur Ultra.
 
 ### Le résultat attendu
 
-![Exemple illustré : installation terminée et emplacement du code d’appairage](images/03-installation.svg)
+![Exemple illustré : installation terminée et emplacement du code d’appairage](images/03-installation.png)
 
 La phrase de réussite est :
 
@@ -283,7 +283,7 @@ systemctl --user is-enabled c411-seedbox
 Le résultat attendu est **`enabled`** : le service est activé pour les
 prochains démarrages de votre gestionnaire utilisateur.
 
-![Exemple illustré : service actif et activation enabled](images/04-service.svg)
+![Exemple illustré : service actif et activation enabled](images/04-service.png)
 
 ### C. Vérifier la reconnexion après redémarrage
 
