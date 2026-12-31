@@ -384,7 +384,8 @@ temporaires ont déjà été testés sur Ultra : connexion sans VPN, télécharg
 ports conformes et reconnexion après redémarrage sans réappairage.
 Le premier test utilisateur a fonctionné après une finalisation manuelle du
 démarrage. La révision proposée ici attend désormais la santé de l’API et
-un processus accessible avant de vérifier les ports. Le **parcours
-automatique complet de cette révision reste à retester** sur une installation
-neuve. Aucune version stable de l’installeur
-n’est encore annoncée.
+un processus accessible avant de vérifier les ports. Le **parcours complet
+a ensuite été validé en mode `--essai-isole`**, avec une identité neuve,
+un téléchargement, le redémarrage, l’accès après fermeture SSH et le nettoyage.
+Le déploiement ordinaire chez un nouvel utilisateur reste à confirmer.
+Aucune version stable de l’installeur n’est encore annoncée.

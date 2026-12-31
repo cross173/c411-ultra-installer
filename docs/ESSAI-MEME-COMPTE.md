@@ -5,8 +5,10 @@ Ultra**, tout en gardant la seedbox habituelle. Il utilise le même installeur,
 les mêmes contrôles de démarrage, l’activation du service et l’appairage.
 Seuls les chemins et le nom du service sont différents.
 
-Ce mode est expérimental : les simulations locales sont vérifiées, mais le
-parcours réel de ce nouveau mode reste à confirmer sur Ultra.
+Ce mode reste expérimental. Son parcours réel a été confirmé sur Ultra :
+installation complète, téléchargement, rapport live en ports stricts après
+redémarrage, accès après fermeture SSH et nettoyage final. Le relevé de
+l’installation habituelle avant/après l’installation n’a pas changé.
 
 ## Ce qui est créé
 

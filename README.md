@@ -11,8 +11,8 @@ Ce projet est indépendant de C411 et du support Ultra.cc.
 C411 est déjà installé sur votre compte ? Suivre le
 [guide de test sur le même compte Ultra](docs/ESSAI-MEME-COMPTE.md).
 Le mode `--essai-isole` du même installeur utilise un dossier et un service
-distincts, avec un nettoyage confirmé après le test. Ce nouveau mode reste
-à confirmer sur Ultra.
+distincts, avec un nettoyage confirmé après le test. Ce mode a été validé
+sur Ultra jusqu’au nettoyage.
 
 Suivre le [tutoriel illustré pour débutants](docs/TUTORIEL-ULTRA.md) :
 Mac et Windows, captures de connexion SSH, exemples du terminal, aide en
@@ -33,8 +33,10 @@ Le serveur et un service temporaire ont été testés sur Ultra : connexion
 sans VPN, téléchargement et reconnexion après redémarrage sans réappairage.
 Le premier test utilisateur a fonctionné après finalisation manuelle du
 démarrage. La nouvelle révision attend une API saine et un processus
-accessible avant les contrôles de ports. Son parcours automatique complet
-reste à retester sur une installation neuve.
+accessible avant les contrôles de ports. Son parcours complet a ensuite été
+validé avec `--essai-isole` : téléchargement, redémarrage, accès après fermeture
+SSH et nettoyage. Le déploiement ordinaire chez un nouvel utilisateur reste
+à confirmer ; aucune version stable n’est annoncée.
 
 Ne jamais publier de jeton personnel, code d’appairage `c411://`, QR code
 ou journal contenant ces informations.
