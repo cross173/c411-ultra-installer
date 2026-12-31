@@ -198,34 +198,26 @@ bash ~/installer-c411-ultra.sh
 
 1. Relisez les ports et le dossier proposés.
 2. À la question de confirmation, tapez **`o`** puis Entrée pour accepter.
-3. Si l’installeur officiel demande un **jeton personnel C411**, saisissez-le
-   uniquement dans le terminal. Ce jeton est différent de votre mot de passe SSH.
-4. Attendez la fin. Le script attend une API prête et un processus accessible
+3. Attendez la fin. Le script attend une API prête et un processus accessible
    avant de valider les ports. N’exécutez pas d’autres commandes pendant
    l’installation.
 
 Le dossier prévu pour les téléchargements est `~/downloads/c411`.
 Le caractère `~` représente votre dossier personnel sur Ultra.
 
-### Où trouver le jeton, s’il est demandé ?
+### Aucun jeton à préparer
 
-Ce jeton sert à autoriser le **téléchargement des paquets C411 lorsque l’accès
-est restreint**. L’installeur commence par essayer sans jeton ; il le demande
-uniquement si le serveur exige une authentification.
+Pour la version **0.21.1** ciblée par ce guide, les instructions publiques
+C411 ne proposent aucun jeton à récupérer. Le manifeste de téléchargement
+est accessible sans authentification, vérification faite le **31 décembre 2026**.
+Vous pouvez donc suivre l’installation sans chercher ni créer de clé d’accès.
 
-Pour la version **0.21.1** ciblée par ce guide, le manifeste a été vérifié
-accessible sans authentification le **31 décembre 2026**. Vous n’avez donc
-pas à préparer un jeton avant de lancer le script.
-
-Si le terminal affiche une demande **« Personal access token »**, l’installeur
-officiel indique [la page Seedbox C411](https://app.c411.org/seedbox) pour
-le récupérer. Ouvrez cette page dans votre navigateur et connectez-vous à
-votre compte C411 si cela vous est demandé. La disponibilité du jeton dépend
-de l’accès aux téléchargements proposé sur cette page.
-
-Ce jeton est différent du mot de passe SSH/FTP d’Ultra et du code d’appairage
-`c411://` affiché à la fin. Saisissez-le uniquement dans le terminal si
-l’installeur le réclame. S’il ne demande rien, poursuivez normalement.
+L’installeur officiel conserve un mécanisme de jeton pour les téléchargements
+protégés. Si une demande **« Personal access token »** apparaît malgré tout,
+interrompez l’installation avec **Ctrl + C** et faites vérifier le message
+et la version utilisée. Aucun emplacement actuel de récupération d’un tel
+jeton n’a été confirmé. Ne saisissez pas votre mot de passe Ultra ou votre
+code d’appairage dans cette demande, et ne partagez aucun secret.
 
 ### Le résultat attendu
 
@@ -406,9 +398,8 @@ serveurs, messages privés ou informations de compte.
 - **Seedbox :** le serveur qui exécute vos transferts.
 - **Service :** ce qui permet au programme de tourner sans terminal ouvert.
 - **Appairage :** l’association entre votre application et votre serveur.
-- **Jeton de téléchargement :** accès personnel aux paquets C411 lorsqu’ils
-  sont protégés, indiqué sur `https://app.c411.org/seedbox` si nécessaire.
-  À garder privé ; il est demandé uniquement par l’installeur en cas de besoin.
+- **Jeton :** un secret d’accès personnel, à garder privé. Aucun jeton de
+  téléchargement n’est à préparer pour la version 0.21.1 de ce guide.
 
 ### État du projet
 

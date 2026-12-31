@@ -62,9 +62,11 @@ d’appairage. Ne partager ni ce code, ni le QR code.
 Dans C411, ajouter une **nouvelle** seedbox avec ce code, sans retirer
 l’habituelle. Repérer celle qui vient d’être ajoutée avant le test.
 
-Si l’installeur demande un jeton de téléchargement, il indique la page
-[Seedbox C411](https://app.c411.org/seedbox) où le récupérer. Aucun jeton
-n’est à préparer lorsque le téléchargement est accessible sans authentification.
+Aucun jeton n’est à préparer pour la version 0.21.1 ciblée : le téléchargement
+commence sans authentification. Si une demande « Personal access token »
+apparaît, interrompre avec Ctrl + C et faire vérifier le message et la version.
+Aucun emplacement actuel de récupération d’un tel jeton n’a été confirmé.
+Ne pas saisir le mot de passe Ultra ou le code d’appairage dans cette demande.
 
 Le succès attendu est :
 
