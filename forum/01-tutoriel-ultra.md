@@ -242,7 +242,15 @@ qu’il a expiré, revenez dans SSH et générez-en un nouveau :
 Copiez uniquement le nouveau code dans C411. Cette commande ne réinstalle pas
 le serveur.
 
-## 7. Faire un premier test
+L’installation est terminée dès que votre seedbox est accessible dans C411.
+**Les étapes 7 et 8 sont facultatives** : elles proposent des vérifications
+supplémentaires. Vous pouvez passer directement au retour de l’étape 9 et
+indiquer « non testé » pour les contrôles que vous n’avez pas effectués.
+
+## 7. Faire un premier test (facultatif)
+
+Cette étape est optionnelle. Elle permet de vérifier le téléchargement,
+le service et la reconnexion après redémarrage.
 
 ### A. Vérifier le bon serveur
 
@@ -297,7 +305,10 @@ secondes et relancez cette dernière commande. Si l’erreur persiste, transmett
 Pour ce test utilisateur, confirmez aussi que la connexion fonctionne sans
 VPN sur votre ordinateur, si cela correspond à votre configuration habituelle.
 
-## 8. Fermer le terminal
+## 8. Fermer le terminal (facultatif)
+
+Cette étape est optionnelle. Elle permet de vérifier que la seedbox reste
+accessible après la fermeture de la session SSH.
 
 Dans SSH, tapez :
 
@@ -325,11 +336,11 @@ Version de l’application C411 :
 Diagnostic terminé : oui / non
 Installation terminée : oui / non
 Connexion sans VPN : oui / non / non testée
-Téléchargement terminé sur la seedbox : oui / non
-Service active (running) et enabled : oui / non
-Reconnexion après restart, sans réappairage : oui / non
-Contrôle ports --check après restart : réussi / échoué
-Accès après fermeture de SSH : oui / non
+Téléchargement terminé sur la seedbox : oui / non / non testé
+Service active (running) et enabled : oui / non / non testé
+Reconnexion après restart, sans réappairage : oui / non / non testé
+Contrôle ports --check après restart : réussi / échoué / non testé
+Accès après fermeture de SSH : oui / non / non testé
 Étape bloquante et message exact, s’il y en a un :
 ```
 
