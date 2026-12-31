@@ -25,7 +25,10 @@ ce fichier et l’ouvrir dans un navigateur pour les boutons de copie et
 
 Le serveur et un service temporaire ont été testés sur Ultra : connexion
 sans VPN, téléchargement et reconnexion après redémarrage sans réappairage.
-Le parcours complet d’installation permanente attend le premier test utilisateur.
+Le premier test utilisateur a fonctionné après finalisation manuelle du
+démarrage. La nouvelle révision attend une API saine et un processus
+accessible avant les contrôles de ports. Son parcours automatique complet
+reste à retester sur une installation neuve.
 
 Ne jamais publier de jeton personnel, code d’appairage `c411://`, QR code
 ou journal contenant ces informations.

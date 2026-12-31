@@ -70,7 +70,7 @@ a{color:var(--green);text-underline-offset:3px}header{background:#122b3c;color:w
 <h2 id="4-télécharger-le-script-et-vérifier-le-compte">4. Télécharger le script et vérifier le compte</h2>
 <h3 id="a-télécharger">A. Télécharger</h3>
 <p>Copiez la commande entière ci-dessous dans SSH. Elle peut occuper plusieurs lignes à l’écran, mais il s’agit d’une seule commande :</p>
-<div class="codebox"><button type="button" class="copy">Copier</button><pre><code>curl --fail --show-error --location --proto &#x27;=https&#x27; --proto-redir &#x27;=https&#x27; &#x27;https://raw.githubusercontent.com/cross173/c411-ultra-installer/d366e10ff309b89a0b009b7e3eb4f9b8db9908c2/installer-c411-ultra.sh&#x27; -o ~/installer-c411-ultra.sh</code></pre></div>
+<div class="codebox"><button type="button" class="copy">Copier</button><pre><code>curl --fail --show-error --location --proto &#x27;=https&#x27; --proto-redir &#x27;=https&#x27; &#x27;https://raw.githubusercontent.com/cross173/c411-ultra-installer/7032767db2d86643ca5466bf84793e4d91a2bbd1/installer-c411-ultra.sh&#x27; -o ~/installer-c411-ultra.sh</code></pre></div>
 <p>Cette commande enregistre le script dans votre dossier personnel sur Ultra. Elle ne l’exécute pas encore. En cas d’erreur de téléchargement, arrêtez-vous et transmettez le message avant de passer à la suite.</p>
 <h3 id="b-faire-le-diagnostic">B. Faire le diagnostic</h3>
 <div class="codebox"><button type="button" class="copy">Copier</button><pre><code>bash ~/installer-c411-ultra.sh --diagnostic</code></pre></div>
@@ -97,7 +97,7 @@ a{color:var(--green);text-underline-offset:3px}header{background:#122b3c;color:w
 <li>Relisez les ports et le dossier proposés.</li>
 <li>À la question de confirmation, tapez <strong><code>o</code></strong> puis Entrée pour accepter.</li>
 <li>Si l’installeur officiel demande un <strong>jeton personnel C411</strong>, saisissez-le uniquement dans le terminal. Ce jeton est différent de votre mot de passe SSH.</li>
-<li>Attendez la fin. N’exécutez pas d’autres commandes pendant l’installation.</li>
+<li>Attendez la fin. Le script attend une API prête et un processus accessible avant de valider les ports. N’exécutez pas d’autres commandes pendant l’installation.</li>
 </ol>
 <p>Le dossier prévu pour les téléchargements est <code>~/downloads/c411</code>. Le caractère <code>~</code> représente votre dossier personnel sur Ultra.</p>
 <h3 id="le-résultat-attendu">Le résultat attendu</h3>
@@ -106,7 +106,7 @@ a{color:var(--green);text-underline-offset:3px}header{background:#122b3c;color:w
 <div class="codebox"><pre><code>C411 installé ; service utilisateur actif et activé.</code></pre></div>
 <p>Un lien commençant par <code>c411://</code> et éventuellement un QR code sont ensuite affichés. Gardez la fenêtre ouverte pour l’étape suivante.</p>
 <aside class="callout caution"><strong>À garder privé</strong><p>Le code <code>c411://</code> permet d’associer un appareil à votre serveur. Ne l’envoyez à personne. Le QR code contient lui aussi les informations d’appairage : ne le partagez pas dans une capture d’écran.</p></aside>
-<p>Si un message commence par <strong>« Arrêt »</strong> ou si l’installation échoue, ne supprimez aucun dossier et n’essayez pas des commandes trouvées au hasard. Consultez l’aide en bas de cette page ou transmettez le message exact, sans secret.</p>
+<p>Si un message commence par <strong>« Arrêt »</strong> ou si l’installation échoue, ne supprimez aucun dossier et n’essayez pas des commandes trouvées au hasard. Consultez l’aide en bas de cette page ou transmettez le message exact, sans secret. Ne recopiez pas les phrases « Start it… » ou « Next: start the daemon… » affichées par un outil intermédiaire : ne lancez ni <code>run</code> ni <code>pair</code> pour contourner un échec de l’installation.</p>
 <h2 id="6-relier-lapplication-c411-au-serveur">6. Relier l’application C411 au serveur</h2>
 <p><strong>Cette étape se passe dans l’application C411 sur votre ordinateur.</strong></p>
 <ol>
@@ -169,6 +169,7 @@ Accès après fermeture de SSH : oui / non
 <tr><td>Rien ne s’affiche quand vous tapez le mot de passe</td><td>C’est normal. Saisissez-le puis appuyez sur Entrée.</td></tr>
 <tr><td>Une clé SSH enregistrée a changé</td><td>Ne contournez pas l’avertissement. Faites confirmer la nouvelle empreinte par Ultra.</td></tr>
 <tr><td><code>No such file or directory</code> pour le script</td><td>Vérifiez que le téléchargement de l’étape 4 a réussi et que vous êtes dans SSH sur Ultra.</td></tr>
+<tr><td>Une erreur mentionne <code>/proc/…/fd</code> ou un processus disparu</td><td>Le processus attendu a disparu. Ne réinstallez pas et ne supprimez pas son identité. Transmettez l’état du service et son journal après vérification des informations privées.</td></tr>
 <tr><td><code>Installation existante</code></td><td>Arrêtez-vous : ce guide n’effectue pas de migration.</td></tr>
 <tr><td>Un port est occupé ou aucun port n’est proposé</td><td>Transmettez le diagnostic. Ne choisissez pas un numéro au hasard.</td></tr>
 <tr><td>Code d’appairage expiré</td><td>Générez un nouveau code avec la commande de l’étape 6.</td></tr>
@@ -185,4 +186,4 @@ Accès après fermeture de SSH : oui / non
 <li><strong>Jeton :</strong> une clé d’accès personnelle, à garder privée.</li>
 </ul>
 <h3 id="état-du-projet">État du projet</h3>
-<p>Le script de ce guide cible c411-seedbox <strong>0.21.1</strong>. Un serveur et un service temporaires ont déjà été testés sur Ultra : connexion sans VPN, téléchargement, ports conformes et reconnexion après redémarrage sans réappairage. Le test de ce guide doit confirmer le <strong>parcours d’installation permanente complet</strong> chez un nouvel utilisateur. Aucune version stable de l’installeur n’est encore annoncée.</p></main></div><footer>Projet communautaire expérimental · Serveur ciblé : 0.21.1 · Aucun lien officiel avec Ultra.cc ou C411.<br><a href="https://github.com/cross173/c411-ultra-installer">Code source et tutoriel Markdown</a></footer><script>document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const code=button.parentElement.querySelector('code');try{await navigator.clipboard.writeText(code.textContent);button.textContent='Copié !';}catch(error){const range=document.createRange();range.selectNodeContents(code);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent='Texte sélectionné';}setTimeout(()=>button.textContent='Copier',2500);}));</script></body></html>
+<p>Le script de ce guide cible c411-seedbox <strong>0.21.1</strong>. Un serveur et un service temporaires ont déjà été testés sur Ultra : connexion sans VPN, téléchargement, ports conformes et reconnexion après redémarrage sans réappairage. Le premier test utilisateur a fonctionné après une finalisation manuelle du démarrage. La révision proposée ici attend désormais la santé de l’API et un processus accessible avant de vérifier les ports. Le <strong>parcours automatique complet de cette révision reste à retester</strong> sur une installation neuve. Aucune version stable de l’installeur n’est encore annoncée.</p></main></div><footer>Projet communautaire expérimental · Serveur ciblé : 0.21.1 · Aucun lien officiel avec Ultra.cc ou C411.<br><a href="https://github.com/cross173/c411-ultra-installer">Code source et tutoriel Markdown</a></footer><script>document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{const code=button.parentElement.querySelector('code');try{await navigator.clipboard.writeText(code.textContent);button.textContent='Copié !';}catch(error){const range=document.createRange();range.selectNodeContents(code);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent='Texte sélectionné';}setTimeout(()=>button.textContent='Copier',2500);}));</script></body></html>

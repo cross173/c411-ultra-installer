@@ -135,7 +135,7 @@ Copiez la commande entière ci-dessous dans SSH. Elle peut occuper plusieurs
 lignes à l’écran, mais il s’agit d’une seule commande :
 
 ```sh
-curl --fail --show-error --location --proto '=https' --proto-redir '=https' 'https://raw.githubusercontent.com/cross173/c411-ultra-installer/d366e10ff309b89a0b009b7e3eb4f9b8db9908c2/installer-c411-ultra.sh' -o ~/installer-c411-ultra.sh
+curl --fail --show-error --location --proto '=https' --proto-redir '=https' 'https://raw.githubusercontent.com/cross173/c411-ultra-installer/7032767db2d86643ca5466bf84793e4d91a2bbd1/installer-c411-ultra.sh' -o ~/installer-c411-ultra.sh
 ```
 
 Cette commande enregistre le script dans votre dossier personnel sur Ultra.
@@ -198,7 +198,9 @@ bash ~/installer-c411-ultra.sh
 2. À la question de confirmation, tapez **`o`** puis Entrée pour accepter.
 3. Si l’installeur officiel demande un **jeton personnel C411**, saisissez-le
    uniquement dans le terminal. Ce jeton est différent de votre mot de passe SSH.
-4. Attendez la fin. N’exécutez pas d’autres commandes pendant l’installation.
+4. Attendez la fin. Le script attend une API prête et un processus accessible
+   avant de valider les ports. N’exécutez pas d’autres commandes pendant
+   l’installation.
 
 Le dossier prévu pour les téléchargements est `~/downloads/c411`.
 Le caractère `~` représente votre dossier personnel sur Ultra.
@@ -224,6 +226,9 @@ affichés. Gardez la fenêtre ouverte pour l’étape suivante.
 Si un message commence par **« Arrêt »** ou si l’installation échoue,
 ne supprimez aucun dossier et n’essayez pas des commandes trouvées au hasard.
 Consultez l’aide en bas de cette page ou transmettez le message exact, sans secret.
+Ne recopiez pas les phrases « Start it… » ou « Next: start the daemon… »
+affichées par un outil intermédiaire : ne lancez ni `run` ni `pair` pour
+contourner un échec de l’installation.
 
 ## 6. Relier l’application C411 au serveur
 
@@ -354,6 +359,7 @@ serveurs, messages privés ou informations de compte.
 | Rien ne s’affiche quand vous tapez le mot de passe | C’est normal. Saisissez-le puis appuyez sur Entrée. |
 | Une clé SSH enregistrée a changé | Ne contournez pas l’avertissement. Faites confirmer la nouvelle empreinte par Ultra. |
 | `No such file or directory` pour le script | Vérifiez que le téléchargement de l’étape 4 a réussi et que vous êtes dans SSH sur Ultra. |
+| Une erreur mentionne `/proc/…/fd` ou un processus disparu | Le processus attendu a disparu. Ne réinstallez pas et ne supprimez pas son identité. Transmettez l’état du service et son journal après vérification des informations privées. |
 | `Installation existante` | Arrêtez-vous : ce guide n’effectue pas de migration. |
 | Un port est occupé ou aucun port n’est proposé | Transmettez le diagnostic. Ne choisissez pas un numéro au hasard. |
 | Code d’appairage expiré | Générez un nouveau code avec la commande de l’étape 6. |
@@ -374,6 +380,9 @@ serveurs, messages privés ou informations de compte.
 Le script de ce guide cible c411-seedbox **0.21.1**. Un serveur et un service
 temporaires ont déjà été testés sur Ultra : connexion sans VPN, téléchargement,
 ports conformes et reconnexion après redémarrage sans réappairage.
-Le test de ce guide doit confirmer le **parcours d’installation permanente
-complet** chez un nouvel utilisateur. Aucune version stable de l’installeur
+Le premier test utilisateur a fonctionné après une finalisation manuelle du
+démarrage. La révision proposée ici attend désormais la santé de l’API et
+un processus accessible avant de vérifier les ports. Le **parcours
+automatique complet de cette révision reste à retester** sur une installation
+neuve. Aucune version stable de l’installeur
 n’est encore annoncée.
