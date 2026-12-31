@@ -13,6 +13,10 @@ ni Docker, avec un service utilisateur.
 | C411 fonctionne déjà et vous voulez tester sans le remplacer | [Essai séparé sur le même compte](docs/ESSAI-MEME-COMPTE.md) |
 | Vous voulez comprendre les ports et le correctif | [Explication et résultats des essais](docs/CORRECTIF-PORTS.md) |
 
+Le guide de test sur le même compte peut aussi être suivi avec l’application
+C411 bêta, qui donne accès aux nouvelles versions trois jours avant leur
+sortie officielle.
+
 Le tutoriel contient les étapes Mac/Windows, des captures de connexion SSH,
 des exemples illustrés du terminal, les commandes, les résultats attendus
 et une aide en cas d’erreur. Il télécharge une copie précise du script.

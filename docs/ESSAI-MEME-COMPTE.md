@@ -10,6 +10,22 @@ installation complète, téléchargement, rapport live en ports stricts après
 redémarrage, accès après fermeture SSH et nettoyage final. Le relevé de
 l’installation habituelle avant/après l’installation n’a pas changé.
 
+## Utiliser l’application C411 bêta
+
+Ce tutoriel peut également être suivi avec la **version bêta de l’application
+C411**. Cette version donne accès aux nouvelles versions **trois jours avant
+leur sortie dans l’application officielle**.
+
+Installez l’application bêta sur votre ordinateur depuis le canal officiel
+C411, puis suivez les étapes ci-dessous pour ajouter la seedbox de test.
+Le parcours isolé permet de faire ces essais sur votre compte Ultra actuel,
+en conservant votre seedbox habituelle.
+
+L’application sur votre ordinateur et le serveur installé sur Ultra sont
+deux composants distincts : le script de ce guide cible actuellement
+**c411-seedbox 0.21.1**. Il installe le serveur de test sur Ultra ; le choix
+de l’application bêta se fait sur votre ordinateur.
+
 ## Ce qui est créé
 
 | Installation habituelle | Installation de test |
