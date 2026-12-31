@@ -8,6 +8,12 @@ Ce projet est indépendant de C411 et du support Ultra.cc.
 
 ## Commencer
 
+C411 est déjà installé sur votre compte ? Suivre le
+[guide de test sur le même compte Ultra](docs/ESSAI-MEME-COMPTE.md).
+Le mode `--essai-isole` du même installeur utilise un dossier et un service
+distincts, avec un nettoyage confirmé après le test. Ce nouveau mode reste
+à confirmer sur Ultra.
+
 Suivre le [tutoriel illustré pour débutants](docs/TUTORIEL-ULTRA.md) :
 Mac et Windows, captures de connexion SSH, exemples du terminal, aide en
 cas d’erreur et fiche de retour.

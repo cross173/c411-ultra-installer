@@ -11,6 +11,8 @@ copiez une commande à la fois, puis appuyez sur **Entrée**.
 > Ce guide concerne une **nouvelle installation**. Si C411 est déjà installé
 > sur votre compte Ultra, arrêtez-vous au diagnostic de l’étape 4.
 > L’installeur est encore en phase de test. Il ne migre pas un serveur existant.
+> Pour un test séparé sur votre compte actuel, suivre plutôt le
+> [guide du même compte Ultra](https://github.com/cross173/c411-ultra-installer/blob/main/docs/ESSAI-MEME-COMPTE.md).
 
 ### Le parcours
 
@@ -135,7 +137,7 @@ Copiez la commande entière ci-dessous dans SSH. Elle peut occuper plusieurs
 lignes à l’écran, mais il s’agit d’une seule commande :
 
 ```sh
-curl --fail --show-error --location --proto '=https' --proto-redir '=https' 'https://raw.githubusercontent.com/cross173/c411-ultra-installer/7032767db2d86643ca5466bf84793e4d91a2bbd1/installer-c411-ultra.sh' -o ~/installer-c411-ultra.sh
+curl --fail --show-error --location --proto '=https' --proto-redir '=https' 'https://raw.githubusercontent.com/cross173/c411-ultra-installer/71ba18340efcd5670767b2ef8b2b1b4a1c0b6527/installer-c411-ultra.sh' -o ~/installer-c411-ultra.sh
 ```
 
 Cette commande enregistre le script dans votre dossier personnel sur Ultra.
