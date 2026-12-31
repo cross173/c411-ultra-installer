@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import posixpath
 import re
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = 'https://github.com/cross173/c411-ultra-installer'
@@ -38,5 +39,17 @@ def main():
         text=export((ROOT/'docs'/source).read_text(), args.asset_ref)
         (destination/target).write_text(text)
         print(target)
+    archive = destination/'kit-forum.zip'
+    files = [(destination/'01-tutoriel-ultra.md', '01-tutoriel-ultra.md'),
+             (destination/'02-correctif-ports.md', '02-correctif-ports.md'),
+             (destination/'README.md', 'README.md'),
+             (ROOT/'docs/images/SOURCES.md', 'docs/images/SOURCES.md')]
+    files += [(path, 'docs/images/'+path.name) for path in sorted((ROOT/'docs/images').glob('*.png'))]
+    with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
+        for path, name in files:
+            info = zipfile.ZipInfo('c411-forum/'+name, date_time=(1980,1,1,0,0,0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            bundle.writestr(info, path.read_bytes())
+    print('kit-forum.zip')
 
 if __name__ == '__main__': main()

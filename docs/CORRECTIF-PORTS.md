@@ -45,6 +45,9 @@ attribué. La configuration testée utilise deux numéros :
 | Transport direct entre appareils C411 (« peer ») | UDP | Même premier numéro |
 | Échanges avec les pairs BitTorrent | TCP | Second numéro attribué et libre |
 
+Les contrôles portent sur les **ports d’écoute** du serveur. Les connexions
+sortantes peuvent utiliser leurs ports source temporaires habituels.
+
 Le premier numéro doit donc être utilisable **en TCP et en UDP**.
 La façade qBittorrent et l’interface web restent désactivées dans ce parcours.
 Le canal d’administration local utilise une socket Unix sous le dossier
