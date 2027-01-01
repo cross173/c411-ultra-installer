@@ -385,12 +385,58 @@ serveurs, messages privés ou informations de compte.
 | Une clé SSH enregistrée a changé | Ne contournez pas l’avertissement. Faites confirmer la nouvelle empreinte par Ultra. |
 | `No such file or directory` pour le script | Vérifiez que le téléchargement de l’étape 4 a réussi et que vous êtes dans SSH sur Ultra. |
 | Une erreur mentionne `/proc/…/fd` ou un processus disparu | Le processus attendu a disparu. Ne réinstallez pas et ne supprimez pas son identité. Transmettez l’état du service et son journal après vérification des informations privées. |
-| `Installation existante` | Arrêtez-vous : ce guide n’effectue pas de migration. |
+| `Installation existante` | Le guide ne migre pas un serveur existant. Pour effacer une ancienne tentative sans rien conserver, voir [Repartir de zéro](#repartir-de-zéro). |
 | Un port est occupé ou aucun port n’est proposé | Transmettez le diagnostic. Ne choisissez pas un numéro au hasard. |
 | Code d’appairage expiré | Générez un nouveau code avec la commande de l’étape 6. |
 | C411 ne se connecte pas | Vérifiez le serveur sélectionné et l’état du service. Transmettez le message, sans code d’appairage. |
 | `systemd: command not found` | La commande de contrôle est `systemctl --user status c411-seedbox --no-pager`, pas `systemd --user`. |
 | Le rapport des ports reste indisponible | Transmettez l’erreur. Ne remplacez pas le contrôle live par `--offline` pour déclarer le test réussi. |
+
+## Repartir de zéro
+
+Si une ancienne tentative empêche l’installation et que vous ne souhaitez
+**rien conserver de C411**, vous pouvez remettre l’installation standard
+à zéro. Cette procédure correspond aux dossiers par défaut de ce guide.
+
+**Suppression définitive, sans sauvegarde :** binaire, identité, configuration,
+unité du service et tous les fichiers dans `~/downloads/c411`.
+Un nouvel appairage sera nécessaire. Pour l’essai isolé, utilisez plutôt son
+[nettoyage dédié](ESSAI-MEME-COMPTE.md#4-nettoyer-après-le-test).
+
+### A. Nettoyer l’ancienne tentative
+
+Dans la session **SSH du compte Ultra concerné, sans sudo**, copier le bloc
+entier, parenthèses comprises :
+
+```sh
+(
+set -e
+systemctl --user show-environment >/dev/null
+command -v pgrep >/dev/null
+systemctl --user disable --now c411-seedbox.service 2>/dev/null || true
+if pgrep -u "$(id -u)" -x c411-seedbox >/dev/null; then
+  echo "C411 tourne encore : nettoyage annulé, fichiers conservés."
+  exit 1
+fi
+rm -rf -- ~/.local/bin/c411-seedbox ~/.local/share/c411-seedbox \
+  ~/.config/c411-seedbox-ultra \
+  ~/.config/systemd/user/c411-seedbox.service{,.d} \
+  ~/.config/systemd/user/default.target.wants/c411-seedbox.service \
+  ~/downloads/c411
+systemctl --user daemon-reload
+echo "Nettoyage terminé. Vous pouvez reprendre à l’étape 4."
+)
+```
+
+Le bloc refuse de supprimer les fichiers si un processus `c411-seedbox`
+tourne encore. Continuer uniquement lorsque **« Nettoyage terminé »** apparaît.
+
+### B. Reprendre le tutoriel
+
+Reprendre à l’**étape 4** : télécharger la copie actualisée, faire le diagnostic,
+puis suivre l’**étape 5** pour installer et l’**étape 6** pour associer C411.
+Les étapes 7 et 8 restent facultatives. Aucun rapport n’est nécessaire pour
+suivre ce parcours de remise à zéro.
 
 ### Les mots utiles, simplement
 

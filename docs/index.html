@@ -175,13 +175,38 @@ Accès après fermeture de SSH : oui / non / non testé
 <tr><td>Une clé SSH enregistrée a changé</td><td>Ne contournez pas l’avertissement. Faites confirmer la nouvelle empreinte par Ultra.</td></tr>
 <tr><td><code>No such file or directory</code> pour le script</td><td>Vérifiez que le téléchargement de l’étape 4 a réussi et que vous êtes dans SSH sur Ultra.</td></tr>
 <tr><td>Une erreur mentionne <code>/proc/…/fd</code> ou un processus disparu</td><td>Le processus attendu a disparu. Ne réinstallez pas et ne supprimez pas son identité. Transmettez l’état du service et son journal après vérification des informations privées.</td></tr>
-<tr><td><code>Installation existante</code></td><td>Arrêtez-vous : ce guide n’effectue pas de migration.</td></tr>
+<tr><td><code>Installation existante</code></td><td>Le guide ne migre pas un serveur existant. Pour effacer une ancienne tentative sans rien conserver, voir <a href="#repartir-de-zéro">Repartir de zéro</a>.</td></tr>
 <tr><td>Un port est occupé ou aucun port n’est proposé</td><td>Transmettez le diagnostic. Ne choisissez pas un numéro au hasard.</td></tr>
 <tr><td>Code d’appairage expiré</td><td>Générez un nouveau code avec la commande de l’étape 6.</td></tr>
 <tr><td>C411 ne se connecte pas</td><td>Vérifiez le serveur sélectionné et l’état du service. Transmettez le message, sans code d’appairage.</td></tr>
 <tr><td><code>systemd: command not found</code></td><td>La commande de contrôle est <code>systemctl --user status c411-seedbox --no-pager</code>, pas <code>systemd --user</code>.</td></tr>
 <tr><td>Le rapport des ports reste indisponible</td><td>Transmettez l’erreur. Ne remplacez pas le contrôle live par <code>--offline</code> pour déclarer le test réussi.</td></tr>
 </table></div>
+<h2 id="repartir-de-zéro">Repartir de zéro</h2>
+<p>Si une ancienne tentative empêche l’installation et que vous ne souhaitez <strong>rien conserver de C411</strong>, vous pouvez remettre l’installation standard à zéro. Cette procédure correspond aux dossiers par défaut de ce guide.</p>
+<p><strong>Suppression définitive, sans sauvegarde :</strong> binaire, identité, configuration, unité du service et tous les fichiers dans <code>~/downloads/c411</code>. Un nouvel appairage sera nécessaire. Pour l’essai isolé, utilisez plutôt son <a href="ESSAI-MEME-COMPTE.md#4-nettoyer-après-le-test">nettoyage dédié</a>.</p>
+<h3 id="a-nettoyer-lancienne-tentative">A. Nettoyer l’ancienne tentative</h3>
+<p>Dans la session <strong>SSH du compte Ultra concerné, sans sudo</strong>, copier le bloc entier, parenthèses comprises :</p>
+<div class="codebox"><button type="button" class="copy">Copier</button><pre><code>(
+set -e
+systemctl --user show-environment &gt;/dev/null
+command -v pgrep &gt;/dev/null
+systemctl --user disable --now c411-seedbox.service 2&gt;/dev/null || true
+if pgrep -u &quot;$(id -u)&quot; -x c411-seedbox &gt;/dev/null; then
+  echo &quot;C411 tourne encore : nettoyage annulé, fichiers conservés.&quot;
+  exit 1
+fi
+rm -rf -- ~/.local/bin/c411-seedbox ~/.local/share/c411-seedbox \
+  ~/.config/c411-seedbox-ultra \
+  ~/.config/systemd/user/c411-seedbox.service{,.d} \
+  ~/.config/systemd/user/default.target.wants/c411-seedbox.service \
+  ~/downloads/c411
+systemctl --user daemon-reload
+echo &quot;Nettoyage terminé. Vous pouvez reprendre à l’étape 4.&quot;
+)</code></pre></div>
+<p>Le bloc refuse de supprimer les fichiers si un processus <code>c411-seedbox</code> tourne encore. Continuer uniquement lorsque <strong>« Nettoyage terminé »</strong> apparaît.</p>
+<h3 id="b-reprendre-le-tutoriel">B. Reprendre le tutoriel</h3>
+<p>Reprendre à l’<strong>étape 4</strong> : télécharger la copie actualisée, faire le diagnostic, puis suivre l’<strong>étape 5</strong> pour installer et l’<strong>étape 6</strong> pour associer C411. Les étapes 7 et 8 restent facultatives. Aucun rapport n’est nécessaire pour suivre ce parcours de remise à zéro.</p>
 <h3 id="les-mots-utiles-simplement">Les mots utiles, simplement</h3>
 <ul>
 <li><strong>SSH :</strong> votre connexion au terminal du serveur Ultra.</li>
