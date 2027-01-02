@@ -16,12 +16,13 @@ Le script demande confirmation avant de télécharger ou d'installer.
 --diagnostic examine aussi une installation existante, sans rien modifier.
 Une installation existante est laissée intacte : pas de mise à jour/migration.
 Le serveur utilise systemctl --user, sans tmux ni service système.
-Version par défaut : 0.21.1. Le port application doit être attribué en TCP/UDP.
+Version par défaut : dernière version officielle (latest).
+Le port application doit être attribué en TCP/UDP.
 Le serveur n'est démarré que si le binaire propose --strict-ports.
 EOF
 }
 
-PORT_APP= PORT_PAIRS= VERSION=0.21.1 DIAGNOSTIC=0 ISOLATED=0
+PORT_APP= PORT_PAIRS= VERSION= DIAGNOSTIC=0 ISOLATED=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --help|--aide|-h) usage; exit 0 ;;
