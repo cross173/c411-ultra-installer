@@ -1,7 +1,9 @@
 # Installer C411 sur Ultra
 
-Installeur communautaire de **c411-seedbox 0.21.1 sur Ultra.cc**, sans root
-ni Docker, avec un service utilisateur.
+Installeur communautaire de **c411-seedbox sur Ultra.cc**, sans root
+ni Docker, avec un service utilisateur. La dernière version officielle
+(`latest`) est installée par défaut ; `--version X.Y.Z` permet de choisir une
+version précise encore disponible.
 
 **Projet expérimental, indépendant de C411 et d’Ultra. Aucune version stable publiée.**
 

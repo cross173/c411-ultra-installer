@@ -22,9 +22,10 @@ Le parcours isolé permet de faire ces essais sur votre compte Ultra actuel,
 en conservant votre seedbox habituelle.
 
 L’application sur votre ordinateur et le serveur installé sur Ultra sont
-deux composants distincts : le script de ce guide cible actuellement
-**c411-seedbox 0.21.1**. Il installe le serveur de test sur Ultra ; le choix
-de l’application bêta se fait sur votre ordinateur.
+deux composants distincts : le script de ce guide installe par défaut
+la **dernière version officielle de c411-seedbox** (`latest`). Il installe le
+serveur de test sur Ultra ; le choix de l’application bêta se fait sur votre
+ordinateur.
 
 ## Ce qui est créé
 
@@ -43,7 +44,7 @@ aucun état ni torrent de la seedbox habituelle.
 ## 1. Dans SSH sur votre compte Ultra : télécharger le script actualisé
 
 ```sh
-curl --fail --show-error --location --proto '=https' --proto-redir '=https' 'https://raw.githubusercontent.com/cross173/c411-ultra-installer/71ba18340efcd5670767b2ef8b2b1b4a1c0b6527/installer-c411-ultra.sh' -o ~/installer-c411-ultra.sh
+curl --fail --show-error --location --proto '=https' --proto-redir '=https' 'https://raw.githubusercontent.com/cross173/c411-ultra-installer/1d00cadb39ccc105fe641a7992f1db0240c2da46/installer-c411-ultra.sh' -o ~/installer-c411-ultra.sh
 ```
 
 Cette commande remplace seulement le fichier de l’installeur. Elle ne modifie
@@ -62,8 +63,7 @@ d’appairage. Ne partager ni ce code, ni le QR code.
 Dans C411, ajouter une **nouvelle** seedbox avec ce code, sans retirer
 l’habituelle. Repérer celle qui vient d’être ajoutée avant le test.
 
-Aucun jeton n’est à préparer pour la version 0.21.1 ciblée : le téléchargement
-commence sans authentification. Si une demande « Personal access token »
+Aucun jeton n’est à préparer à l’avance. Si une demande « Personal access token »
 apparaît, interrompre avec Ctrl + C et faire vérifier le message et la version.
 Aucun emplacement actuel de récupération d’un tel jeton n’a été confirmé.
 Ne pas saisir le mot de passe Ultra ou le code d’appairage dans cette demande.

@@ -137,7 +137,7 @@ Copiez la commande entière ci-dessous dans SSH. Elle peut occuper plusieurs
 lignes à l’écran, mais il s’agit d’une seule commande :
 
 ```sh
-curl --fail --show-error --location --proto '=https' --proto-redir '=https' 'https://raw.githubusercontent.com/cross173/c411-ultra-installer/71ba18340efcd5670767b2ef8b2b1b4a1c0b6527/installer-c411-ultra.sh' -o ~/installer-c411-ultra.sh
+curl --fail --show-error --location --proto '=https' --proto-redir '=https' 'https://raw.githubusercontent.com/cross173/c411-ultra-installer/1d00cadb39ccc105fe641a7992f1db0240c2da46/installer-c411-ultra.sh' -o ~/installer-c411-ultra.sh
 ```
 
 Cette commande enregistre le script dans votre dossier personnel sur Ultra.
@@ -207,10 +207,9 @@ Le caractère `~` représente votre dossier personnel sur Ultra.
 
 ### Aucun jeton à préparer
 
-Pour la version **0.21.1** ciblée par ce guide, les instructions publiques
-C411 ne proposent aucun jeton à récupérer. Le manifeste de téléchargement
-est accessible sans authentification, vérification faite le **31 décembre 2026**.
-Vous pouvez donc suivre l’installation sans chercher ni créer de clé d’accès.
+Le script télécharge par défaut la **dernière version officielle disponible**
+(`latest`). Aucun jeton n’est à préparer à l’avance : suivez les instructions
+de l’installeur officiel.
 
 L’installeur officiel conserve un mécanisme de jeton pour les téléchargements
 protégés. Si une demande **« Personal access token »** apparaît malgré tout,
@@ -445,12 +444,14 @@ suivre ce parcours de remise à zéro.
 - **Service :** ce qui permet au programme de tourner sans terminal ouvert.
 - **Appairage :** l’association entre votre application et votre serveur.
 - **Jeton :** un secret d’accès personnel, à garder privé. Aucun jeton de
-  téléchargement n’est à préparer pour la version 0.21.1 de ce guide.
+  téléchargement n’est à préparer à l’avance.
 
 ### État du projet
 
-Le script de ce guide cible c411-seedbox **0.21.1**. Un serveur et un service
-temporaires ont déjà été testés sur Ultra : connexion sans VPN, téléchargement,
+Le script installe la **dernière version officielle disponible** de c411-seedbox.
+Les essais décrits ci-dessous ont été effectués avec **0.21.1** ; ils ne
+constituent pas une validation de chaque nouvelle version. Un serveur et un
+service temporaires ont déjà été testés sur Ultra : connexion sans VPN, téléchargement,
 ports conformes et reconnexion après redémarrage sans réappairage.
 Le premier test utilisateur a fonctionné après une finalisation manuelle du
 démarrage. La révision proposée ici attend désormais la santé de l’API et
